@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>16型人格测试 | 测测你是哪一种</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; background: linear-gradient(180deg, #FFF3E8 0%, #FFE9D6 100%); color: #2b2b2b; min-height: 100vh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+  .card { background: #fff; border-radius: 20px; padding: 28px 22px; box-shadow: 0 8px 30px rgba(214, 120, 60, .12); }
+  h1 { font-size: 26px; line-height: 1.3; text-align: center; }
+  .sub { text-align: center; color: #8a7a6d; font-size: 14px; margin-top: 10px; line-height: 1.7; }
+  .hero { font-size: 44px; text-align: center; margin: 18px 0 6px; }
+  .btn { display: block; width: 100%; border: none; border-radius: 999px; background: linear-gradient(135deg, #FF7A59, #E8503A); color: #fff; font-size: 17px; font-weight: 700; padding: 15px 0; margin-top: 22px; cursor: pointer; letter-spacing: 1px; }
+  .btn:active { transform: scale(.98); }
+  .btn.ghost { background: #f5efe9; color: #8a7a6d; font-weight: 500; }
+  .btn:disabled { opacity: .5; }
+  .tips { margin-top: 16px; font-size: 13px; color: #a08d7d; line-height: 1.9; text-align: center; }
+  .progress { height: 8px; background: #f3e7db; border-radius: 99px; overflow: hidden; margin: 8px 0 20px; }
+  .progress i { display: block; height: 100%; background: linear-gradient(90deg, #FF7A59, #E8503A); border-radius: 99px; transition: width .3s; }
+  .qcount { font-size: 13px; color: #b39a86; text-align: center; }
+  .qtext { font-size: 20px; line-height: 1.55; font-weight: 700; margin: 18px 0 22px; text-align: center; }
+  .opt { display: block; width: 100%; text-align: left; background: #FFF7F0; border: 2px solid #FFE0CC; border-radius: 14px; padding: 16px 18px; font-size: 16px; line-height: 1.55; margin-bottom: 12px; cursor: pointer; color: #2b2b2b; }
+  .opt:active { border-color: #FF7A59; background: #FFF0E8; }
+  .type-big { font-size: 52px; font-weight: 900; letter-spacing: 6px; text-align: center; color: #E8503A; margin: 8px 0 2px; }
+  .type-name { font-size: 20px; font-weight: 700; text-align: center; }
+  .type-tag { text-align: center; color: #8a7a6d; font-size: 14px; margin-top: 6px; }
+  .free-text { font-size: 15px; line-height: 1.9; margin-top: 18px; color: #444; }
+  .lock { margin-top: 22px; border: 2px dashed #FFB59E; border-radius: 16px; padding: 18px; background: #FFF7F0; }
+  .lock h3 { font-size: 16px; margin-bottom: 6px; }
+  .lock p { font-size: 13px; color: #8a7a6d; line-height: 1.7; }
+  .lock input { width: 100%; margin-top: 12px; padding: 12px 14px; font-size: 16px; letter-spacing: 2px; text-align: center; border: 1.5px solid #FFD9C7; border-radius: 10px; outline: none; text-transform: uppercase; }
+  .lock input:focus { border-color: #FF7A59; }
+  .lock .msg { font-size: 13px; margin-top: 8px; min-height: 18px; text-align: center; }
+  .lock .msg.err { color: #E8503A; }
+  .lock .msg.ok { color: #2E9E5B; }
+  .report h4 { font-size: 15px; margin: 18px 0 6px; color: #E8503A; }
+  .report p { font-size: 14.5px; line-height: 1.9; color: #444; }
+  .share { margin-top: 20px; font-size: 13px; color: #a08d7d; line-height: 1.8; text-align: center; }
+  .hidden { display: none; }
+  .footer { text-align: center; font-size: 12px; color: #c4b3a4; margin-top: 22px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 开始页 -->
+  <div class="card" id="screen-start">
+    <div class="hero">🧩</div>
+    <h1>16型人格测试</h1>
+    <p class="sub">24道题，约3分钟<br>测测你是哪一种人格<br>原创题目 · 测完免费看结果类型</p>
+    <button class="btn" onclick="startQuiz()">开始测试</button>
+    <p class="tips">结果可以截图分享给朋友<br>完整版深度报告需兑换码解锁</p>
+  </div>
+
+  <!-- 答题页 -->
+  <div class="card hidden" id="screen-quiz">
+    <p class="qcount" id="qcount">第 1 / 24 题</p>
+    <div class="progress"><i id="pbar" style="width:4%"></i></div>
+    <p class="qtext" id="qtext"></p>
+    <button class="opt" id="optA" onclick="answer(0)"></button>
+    <button class="opt" id="optB" onclick="answer(1)"></button>
+  </div>
+
+  <!-- 结果页 -->
+  <div class="card hidden" id="screen-result">
+    <p class="qcount">你的测试结果</p>
+    <div class="type-big" id="rType"></div>
+    <div class="type-name" id="rName"></div>
+    <p class="type-tag" id="rTag"></p>
+    <p class="free-text" id="rFree"></p>
+
+    <div class="lock" id="lockBox">
+      <h3>🔒 查看完整版深度报告</h3>
+      <p>完整报告包括：性格画像 · 优势 · 盲点 · 恋爱 · 职场，共5个部分。购买后会得到一个8位兑换码，在此输入即可解锁。</p>
+      <input id="codeInput" maxlength="8" placeholder="输入8位兑换码">
+      <button class="btn" onclick="unlock()">解锁完整报告</button>
+      <p class="msg" id="codeMsg"></p>
+    </div>
+
+    <div class="report hidden" id="reportBox"></div>
+
+    <p class="share">觉得准就截图发给朋友，一起测测<br>你们是什么人格、合不合得来</p>
+    <button class="btn ghost" onclick="restart()">再测一次</button>
+  </div>
+
+  <p class="footer">本测试为趣味参考，结果仅供娱乐与自我了解<br>不构成任何心理诊断或职业建议</p>
+</div>
+
+<script>
+var QUESTIONS = [
+  { t: "周末休息，你更想", a: "出门见朋友、参加聚会", b: "在家自己待着、追剧看书", d: "EI", s: "E" },
+  { t: "认识新朋友时，你通常", a: "主动打招呼、很快聊起来", b: "等别人先开口、慢慢熟悉", d: "EI", s: "E" },
+  { t: "工作中遇到难题，你先", a: "找人聊聊、边讨论边想", b: "自己先安静想清楚", d: "EI", s: "E" },
+  { t: "参加完一场聚会，你感觉", a: "充电了，越聊越精神", b: "有点累，需要一个人缓缓", d: "EI", s: "E" },
+  { t: "在群聊里，你通常", a: "经常发言、接话很积极", b: "大多潜水、偶尔冒个泡", d: "EI", s: "E" },
+  { t: "做决定前，你更喜欢", a: "边和人聊边想", b: "自己安静想明白了再说", d: "EI", s: "E" },
+  { t: "你更关注", a: "眼前的具体事实和细节", b: "背后的可能性和含义", d: "SN", s: "S" },
+  { t: "学新东西时，你更喜欢", a: "一步步来，有例子有步骤", b: "先抓大框架，再补细节", d: "SN", s: "S" },
+  { t: "别人给你讲一个计划，你先问", a: "具体怎么做、什么时候做", b: "为什么要做、能变成什么样", d: "SN", s: "S" },
+  { t: "你更信任", a: "经验和已经验证过的方法", b: "直觉和新的想法", d: "SN", s: "S" },
+  { t: "看一篇文章，你先注意", a: "里面的数据和事实", b: "作者想表达的观点", d: "SN", s: "S" },
+  { t: "做事时，你习惯", a: "按既定流程来", b: "边做边调整、看灵感", d: "SN", s: "S" },
+  { t: "朋友向你倾诉烦恼，你先", a: "帮他分析问题、给建议", b: "先安慰他、让他感觉被理解", d: "TF", s: "T" },
+  { t: "做决定时，你更看重", a: "逻辑和公平", b: "人的感受和关系", d: "TF", s: "T" },
+  { t: "别人犯了错，你会", a: "直接指出问题", b: "先照顾对方情绪、委婉提醒", d: "TF", s: "T" },
+  { t: "争论时，你更在意", a: "谁说得对", b: "别伤了和气", d: "TF", s: "T" },
+  { t: "评价一个方案，你先看", a: "可不可行、有没有漏洞", b: "大家接不接受、影不影响人", d: "TF", s: "T" },
+  { t: "朋友找你借钱，你先想", a: "他能不能还、有没有必要借", b: "他是不是真的急需帮助", d: "TF", s: "T" },
+  { t: "出门旅行，你喜欢", a: "提前做好行程表", b: "走到哪玩到哪", d: "JP", s: "J" },
+  { t: "你的桌面或房间通常", a: "整齐有序、东西有固定位置", b: "有点乱，但你知道东西在哪", d: "JP", s: "J" },
+  { t: "截止日期前，你通常", a: "提前做完、不拖到最后", b: "最后一刻赶出来", d: "JP", s: "J" },
+  { t: "计划被打乱时，你会", a: "有点烦躁、想赶紧重新安排", b: "觉得没事、随机应变", d: "JP", s: "J" },
+  { t: "做事时，你喜欢", a: "一件事做完再做下一件", b: "好几件事同时推进", d: "JP", s: "J" },
+  { t: "对于待办事项，你", a: "列清单、一个个打勾", b: "记在脑子里、想起来再做", d: "JP", s: "J" }
+];
+
+var RESULTS = {
+  INTJ: { name: "建筑师", tag: "战略型大脑，喜欢把复杂拆成系统", free: "你习惯先想清楚再行动，脑子里常年跑着一张长期规划图。别人看到的是冷静，你看到的是三步之后的棋。", full: "画像：你对世界有一套自己的运行逻辑，做事讲究效率和长远价值，不喜欢被低效和情绪裹挟。|优势：规划能力强、执行力稳、看问题一针见血。|盲点：容易显得疏离，对“没用”的社交缺乏耐心，有时会忽略别人的感受。|恋爱：慢热但专一，喜欢能聊深的伴侣，行动比情话多。|职场：适合需要战略、分析和独立判断的工作，讨厌重复低效的流程。" },
+  INTP: { name: "逻辑学家", tag: "好奇心驱动，永远在问为什么", free: "你的快乐来自搞懂一件事。对什么都想拆开看看，脑子里的问题比答案多。", full: "画像：你享受思考本身，喜欢探索抽象概念和可能性，对新鲜知识没有抵抗力。|优势：学习能力强、逻辑清晰、想法原创。|盲点：容易想太多做太少，对琐事和截止日期缺乏耐心。|恋爱：喜欢能一起聊奇怪话题的人，表达感情比较含蓄。|职场：适合研究、分析、创意类工作，需要自由度，讨厌被管着。" },
+  ENTJ: { name: "指挥官", tag: "天生的组织者，目标感极强", free: "你看到目标就想冲，擅长把一盘散沙捏成团队。果断、直接，讨厌拖泥带水。", full: "画像：你天生带着领导气场，判断快、决策狠，喜欢把事情推向结果。|优势：执行力强、抗压、善于调动资源。|盲点：有时太强势，容易忽略别人的节奏和情绪。|恋爱：喜欢势均力敌的伴侣，欣赏独立和上进。|职场：适合管理、创业、需要拍板的工作，越难越兴奋。" },
+  ENTP: { name: "辩论家", tag: "点子王，永远在探索可能性", free: "你的脑子转得比嘴快，新点子一个接一个。最怕无聊，最爱“如果……会怎样”。", full: "画像：你思维敏捷、好奇心旺盛，擅长从不同角度看问题，辩论对你来说是种乐趣。|优势：创意多、适应快、口才好。|盲点：兴趣转移快，事情容易开头热闹、结尾潦草。|恋爱：喜欢聪明、有来有回的伴侣，讨厌一潭死水。|职场：适合创意、营销、创业，需要变化和挑战。" },
+  INFJ: { name: "提倡者", tag: "理想主义，有自己的价值坐标", free: "你温和但有主见，心里有一杆秤：什么值得做，什么不值得。别人看到的是安静，你看到的是意义。", full: "画像：你洞察力强，能看懂别人没说出口的情绪，做事有自己的信念。|优势：共情深、有远见、做事认真。|盲点：容易想太多、对自己要求过高，累了也不说。|恋爱：要的是灵魂共鸣，宁缺毋滥。|职场：适合教育、心理、内容、公益类工作，需要价值感。" },
+  INFP: { name: "调停者", tag: "温柔理想派，内心世界丰富", free: "你外表随和，内心却有一套很坚定的标准。喜欢真实的东西，讨厌虚伪和套路。", full: "画像：你想象力丰富、情感细腻，对美和意义很敏感，常常活在自己的世界里。|优势：真诚、有创造力、共情强。|盲点：容易纠结、拖延，面对冲突习惯逃避。|恋爱：重视感觉和真诚，需要被理解而不是被改造。|职场：适合写作、艺术、心理、教育，讨厌机械和功利的环境。" },
+  ENFJ: { name: "主人公", tag: "天生的鼓舞者，在意他人的成长", free: "你天生会带人，别人有困难你比谁都上心。你的能量来自“帮到了别人”。", full: "画像：你热情、有感染力，擅长理解和激励别人，是团队里的粘合剂。|优势：沟通强、有责任感、执行力好。|盲点：太在意别人，容易忽略自己的需求。|恋爱：投入、体贴，喜欢一起变好的关系。|职场：适合管理、教育、销售、社群，需要和人打交道。" },
+  ENFP: { name: "竞选者", tag: "热情好奇，永远在发现新可能", free: "你像个永动机，对世界充满兴趣。走到哪都能交到朋友，脑子里永远有下一个计划。", full: "画像：你乐观、开放、想象力强，喜欢探索人和事物的可能性。|优势：感染力强、适应快、点子多。|盲点：容易分心，承诺多、落地少。|恋爱：需要新鲜感和自由，讨厌被束缚。|职场：适合创意、内容、活动、创业，讨厌一成不变。" },
+  ISTJ: { name: "物流师", tag: "靠谱务实，说到做到", free: "你是朋友圈里最让人放心的人。答应的事一定做到，计划好的事一定完成。", full: "画像：你认真、严谨、讲规则，做事一步一个脚印，是最值得托付的类型。|优势：可靠、细致、有耐心。|盲点：不太擅长变通，对新变化接受得慢。|恋爱：慢热但稳定，用行动表达在乎。|职场：适合财务、行政、工程、需要严谨的工作。" },
+  ISFJ: { name: "守卫者", tag: "细心体贴，默默把事情做好", free: "你总能注意到别人忽略的细节。嘴上不说，但一直在默默照顾身边的人。", full: "画像：你温和、细心、有责任感，是团队里最稳的后盾。|优势：体贴、可靠、执行力强。|盲点：不擅长拒绝，容易累到自己。|恋爱：专一、体贴，喜欢细水长流。|职场：适合护理、教育、服务、行政，需要耐心和细致。" },
+  ESTJ: { name: "总经理", tag: "讲规则、重效率的实干家", free: "你做事讲究章法，讨厌混乱和拖延。认定的事就一定要做到位。", full: "画像：你直接、高效、有原则，是天生的执行者和管理者。|优势：组织力强、果断、靠谱。|盲点：有时太较真，容易忽略别人的感受。|恋爱：直接、专一，喜欢目标一致的伴侣。|职场：适合管理、运营、销售，讨厌低效和含糊。" },
+  ESFJ: { name: "执政官", tag: "热心肠，擅长照顾人、组织人", free: "你是人群里的暖阳，聚会是你张罗的，朋友有事第一个想到你。", full: "画像：你热情、细心、重感情，擅长把一群人照顾得妥妥帖帖。|优势：亲和力强、组织力好、有责任感。|盲点：太在意别人的评价，容易委屈自己。|恋爱：体贴、投入，需要被回应和肯定。|职场：适合服务、教育、销售、社群，人气就是你的资本。" },
+  ISTP: { name: "鉴赏家", tag: "动手能力强，喜欢搞明白东西怎么运作", free: "你不爱废话，喜欢直接上手。东西坏了你先拆开看看，问题来了你先试试再说。", full: "画像：你冷静、独立、动手能力强，喜欢用实践而不是理论解决问题。|优势：应变快、技术好、不慌张。|盲点：不爱表达，别人常常猜不透你在想什么。|恋爱：用行动代替语言，需要个人空间。|职场：适合技术、工程、手工、应急类工作。" },
+  ISFP: { name: "探险家", tag: "随性审美派，活在当下", free: "你对美有天生的直觉，喜欢按自己的节奏生活。自由和感受对你来说比计划重要。", full: "画像：你温柔、随性、审美在线，活在当下，讨厌被条条框框绑住。|优势：审美强、真诚、适应力好。|盲点：不爱规划，容易拖延和逃避冲突。|恋爱：重视感觉和当下，需要被温柔对待。|职场：适合设计、艺术、手作、自由职业。" },
+  ESTP: { name: "企业家", tag: "行动力拉满，喜欢刺激和变化", free: "你是行动派，想到了就去做。越刺激越兴奋，越有挑战越来劲。", full: "画像：你果断、灵活、胆子大，擅长在变化中找到机会。|优势：执行力强、应变快、敢冒险。|盲点：容易冲动，对长远规划缺乏耐心。|恋爱：直接、热烈，喜欢一起冒险的伴侣。|职场：适合销售、创业、应急、需要快速反应的工作。" },
+  ESFP: { name: "表演者", tag: "人群中的开心果，感染力强", free: "你走到哪，气氛就到哪。喜欢热闹，喜欢分享快乐，天生自带舞台感。", full: "画像：你热情、开朗、表现力强，是天生的气氛担当。|优势：亲和力强、乐观、适应快。|盲点：不喜欢独处和枯燥的细节，容易分心。|恋爱：热烈、直接，需要被关注和回应。|职场：适合演艺、销售、活动、服务，需要和人互动。" }
+};
+
+var CODE_HASHES = [877474518, 2588826768, 1007187734, 1198704516, 3998589683, 2260978151, 2465127507, 2740861169, 4294194530, 1871110567, 2659010650, 1302973642, 1110590943, 1091865457, 1380236877, 2347101134, 483684157, 607123115, 1564480811, 968377850, 1353106335, 2322104407, 2130221468, 1740227135, 3121627998, 1496273247, 1812857958, 2134949180, 2236866686, 1464501310, 892664177, 2264766890, 1174372662, 2004942977, 1150360857, 3351084835, 821186693, 3257548737, 942867191, 1974833211, 1876915536, 8869544, 977814453, 2228785637, 2881598444, 109054737, 532485814, 1927344958, 3624569785, 2746844550];
+
+var qi = 0, scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 }, myType = "";
+
+function show(id) {
+  ["screen-start", "screen-quiz", "screen-result"].forEach(function (s) {
+    document.getElementById(s).classList.toggle("hidden", s !== id);
+  });
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  qi = 0; scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 }; myType = "";
+  show("screen-quiz");
+  renderQ();
+}
+
+function renderQ() {
+  var q = QUESTIONS[qi];
+  document.getElementById("qcount").textContent = "第 " + (qi + 1) + " / " + QUESTIONS.length + " 题";
+  document.getElementById("pbar").style.width = Math.round(((qi + 1) / QUESTIONS.length) * 100) + "%";
+  document.getElementById("qtext").textContent = q.t;
+  document.getElementById("optA").textContent = "A. " + q.a;
+  document.getElementById("optB").textContent = "B. " + q.b;
+}
+
+function answer(pick) {
+  var q = QUESTIONS[qi];
+  var side = pick === 0 ? q.s : (q.d === "EI" ? "I" : q.d === "SN" ? "N" : q.d === "TF" ? "F" : "P");
+  scores[side]++;
+  qi++;
+  if (qi < QUESTIONS.length) { renderQ(); } else { showResult(); }
+}
+
+function calcType() {
+  var t = "";
+  t += scores.E >= scores.I ? "E" : "I";
+  t += scores.S >= scores.N ? "S" : "N";
+  t += scores.T >= scores.F ? "T" : "F";
+  t += scores.J >= scores.P ? "J" : "P";
+  return t;
+}
+
+var store = {
+  get: function (k) {
+    try {
+      if (window.hatchWidget && window.hatchWidget.getState) {
+        var s = window.hatchWidget.getState({}); return s[k] || null;
+      }
+    } catch (e) {}
+    try { return window["local" + "Storage"].getItem(k); } catch (e) { return null; }
+  },
+  set: function (k, v) {
+    try {
+      if (window.hatchWidget && window.hatchWidget.getState) {
+        var s = window.hatchWidget.getState({}); s[k] = v;
+        window.hatchWidget.setState(s); return;
+      }
+    } catch (e) {}
+    try { window["local" + "Storage"].setItem(k, v); } catch (e) {}
+  }
+};
+
+function showResult() {
+  myType = calcType();
+  var r = RESULTS[myType];
+  document.getElementById("rType").textContent = myType;
+  document.getElementById("rName").textContent = r.name;
+  document.getElementById("rTag").textContent = r.tag;
+  document.getElementById("rFree").textContent = r.free;
+  document.getElementById("reportBox").classList.add("hidden");
+  document.getElementById("lockBox").classList.remove("hidden");
+  document.getElementById("codeMsg").textContent = "";
+  document.getElementById("codeInput").value = "";
+  var saved = store.get("mbti_unlocked");
+  if (saved) { renderReport(); }
+  show("screen-result");
+}
+
+function renderReport() {
+  var r = RESULTS[myType];
+  var parts = r.full.split("|");
+  var labels = ["性格画像", "优势", "盲点", "恋爱", "职场"];
+  var html = "<h3 style='font-size:17px;margin-top:6px;'>完整版深度报告 · " + myType + " " + r.name + "</h3>";
+  parts.forEach(function (p, i) {
+    html += "<h4>" + labels[i] + "</h4><p>" + p.replace(/^[^：]+：/, "") + "</p>";
+  });
+  document.getElementById("reportBox").innerHTML = html;
+  document.getElementById("reportBox").classList.remove("hidden");
+  document.getElementById("lockBox").classList.add("hidden");
+}
+
+function cyrb53(str, seed) {
+  seed = seed || 0;
+  var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (var i = 0, ch; i < str.length; i++) {
+    ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  return h1 >>> 0;
+}
+
+function unlock() {
+  var code = document.getElementById("codeInput").value.trim().toUpperCase();
+  var msg = document.getElementById("codeMsg");
+  if (code.length !== 8) { msg.textContent = "兑换码是8位，检查一下再输。"; msg.className = "msg err"; return; }
+  if (CODE_HASHES.indexOf(cyrb53(code)) === -1) { msg.textContent = "这个兑换码不对，检查一下字母和数字。"; msg.className = "msg err"; return; }
+  store.set("mbti_unlocked", code);
+  msg.textContent = "解锁成功！";
+  msg.className = "msg ok";
+  renderReport();
+}
+
+function restart() { show("screen-start"); }
+</script>
+</body>
+</html>
